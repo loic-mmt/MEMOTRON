@@ -1,0 +1,22 @@
+{"id":"idk",          "file":"img/IDK.jpeg",            "reaction":"uncertain",     "use_when":"I don't know. Use for a genuine shrug when there's no clear answer."}
+{"id":"wtf",          "file":"img/WTF.jpeg",            "reaction":"incredulous",   "use_when":"What the fuck. Use when something is so bizarre that it deserves a double take."}
+{"id":"awkward",      "file":"img/akward.jpeg",         "reaction":"awkward",       "use_when":"Someone said the wrong thing and now everyone is sitting in silence."}
+{"id":"angry",        "file":"img/angry.jpeg",          "reaction":"angry",         "use_when":"One more thing went wrong and you've officially lost patience."}
+{"id":"bloody_eyes",  "file":"img/bloodyeyes.jpeg",     "reaction":"cant_unsee",    "use_when":"You just saw something cursed and wish you could unsee it."}
+{"id":"bored",        "file":"img/bored.jpeg",          "reaction":"bored",         "use_when":"Someone is still talking and you checked out ages ago."}
+{"id":"shocked",      "file":"img/chocked.jpeg",        "reaction":"shocked",       "use_when":"An unexpected reveal catches you completely off guard."}
+{"id":"crying",       "file":"img/crying.jpeg",         "reaction":"sad",           "use_when":"Something genuinely sucks and all you can do is cry about it."}
+{"id":"death_stare",  "file":"img/death_stare.jpeg",    "reaction":"death_stare",   "use_when":"Someone has crossed a line and a silent look says everything."}
+{"id":"disgust",      "file":"img/disgust.jpeg",        "reaction":"disgusted",     "use_when":"Something is gross enough that you'd rather erase it from your memory."}
+{"id":"dumb",         "file":"img/dumb.jpeg",           "reaction":"confused",      "use_when":"You're trying to make sense of something and your brain is buffering."}
+{"id":"excited",      "file":"img/exited.jpeg",         "reaction":"excited",       "use_when":"Something finally worked or there's a win worth celebrating."}
+{"id":"flirting",     "file":"img/flirting.jpeg",       "reaction":"flirty",        "use_when":"A playful compliment or a moment when the flirting is mutual."}
+{"id":"horrified",    "file":"img/horrified.jpeg",      "reaction":"horrified",     "use_when":"Something is so disturbing that your first instinct is to get out of there."}
+{"id":"menacing",     "file":"img/menacing.jpeg",       "reaction":"menacing",      "use_when":"A mock-serious warning when someone is pushing their luck."}
+{"id":"mocking_sad",  "file":"img/mocking_sad.jpeg",    "reaction":"mocking_sad",   "use_when":"Playful fake sympathy when a friend is being dramatic about a tiny problem."}
+{"id":"mocking_shame","file":"img/mocking_shame.jpeg",  "reaction":"mocking_shame", "use_when":"A light roast when someone talked big and immediately embarrassed themselves."}
+{"id":"oops",         "file":"img/oops.jpeg",           "reaction":"oops",          "use_when":"You made a small mistake and you're owning it with a quick my bad."}
+{"id":"scared",       "file":"img/scared.jpeg",         "reaction":"scared",        "use_when":"You're nervous about what's about to happen and want out."}
+{"id":"stop",         "file":"img/stop.jpeg",           "reaction":"stop",          "use_when":"Someone's pushing a bit too far and it's time to cut it off."}
+{"id":"suspicious",   "file":"img/suspicious.jpeg",     "reaction":"suspicious",    "use_when":"The story sounds a little too convenient and you're not buying it."}
+{"id":"tired",        "file":"img/tired.jpeg",          "reaction":"tired",         "use_when":"You're running on fumes and can't summon the energy for one more thing."}
