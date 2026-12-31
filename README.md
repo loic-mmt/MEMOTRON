@@ -1,115 +1,88 @@
-# LLM-powered-meme-responder (v2)
+# MEMOTRON
 
-Pipeline modulaire pour analyser un prompt, décider d'une reaction humaine, generer une reponse, puis selectionner un template de meme adaptee. La v2 est concue pour etre explicable, stable, et facile a faire evoluer.
+Send a message in your terminal and get a meme back. Memotron picks one of 22 reactions and uses a local LLM to write the caption.
 
-## Vue d'ensemble
+## How it works
 
-Entrer un prompt libre, obtenir:
-- des tags semantiques (ModuleA)
-- un plan de reaction (ModuleB)
-- une reponse texte contrainte (ModuleC)
-- un template de meme classe (ModuleD)
+The **NLP** model predicts how to react to your message. Memotron looks up the meme for that reaction in `memes/metadata.jsonl`. For example, if you type "My match keeps asking where I live", the model picks `suspicious`.
 
-## Architecture (v2)
+Qwen writes a short caption in English based on your message, the meme's description and the last three exchanges. Each exchange includes your message and the caption you got back.
 
-```
-Prompt
-  -> ModuleA: Classification (prompt -> tags)
-  -> ModuleB: Policy engine (tags prompt -> plan de reaction)
-  -> ModuleC: Generation (plan -> texte)
-  -> ModuleD: Retrieval (tags prompt + tags reponse -> template meme)
-```
+For messages of 10 tokens or fewer, the classifier also uses your previous message.
 
-## Modules
+You can get your meme in two ways.
 
-### ModuleA - Classifier
-Fichier: `v2/ModuleA/classifier.py`
+- Save a PNG with the caption on the image.
+- Display the meme in your terminal with the caption underneath.
 
-Responsabilites:
-- Charger un dictionnaire de tags (ex: `tags.jsonl`)
-- Normaliser les prompts
-- Entrainement multi-label (TF-IDF+LR ou DistilBERT)
-- Prediction et filtrage des tags
+Use `/reset` to clear the conversation and `/quit` to exit the chat.
 
-Sorties attendues:
-- `TagPrediction(tag, score)`
-- Liste de tags filtres selon un seuil ou top-k
+## Model
 
-### ModuleB - Policy Engine
-Fichier: `v2/ModuleB/policy_engine.py`
+I wrote my own tokenizer and **TF-IDF** vectorizer and used logistic regression to predict the reaction. I trained the classifier on 1,720 messages from `data/train.jsonl` and 440 examples with context from `data/train_chat.jsonl`.
 
-Responsabilites:
-- Charger des regles de mapping (JSON/YAML)
-- Scorer les regles en fonction des tags prompt
-- Deriver un plan de reaction humain
-- Convertir le plan en tags de reponse
+Here's how it did on the test sets.
 
-Sortie attendue:
-- `ReactionPlan(tone, acts, intensity, format)`
+- **64.2% accuracy** on single messages (213 out of 332 in `data/test.jsonl`).
+- **79.1% accuracy** on follow-ups with context (87 out of 110 in `data/test_chat.jsonl`).
 
-### ModuleC - Generator
-Fichier: `v2/ModuleC/generator.py`
+For the captions, I run [Qwen2.5 3B Instruct](https://ollama.com/library/qwen2.5:3b-instruct) locally with Ollama. I use the quantized version (Q4_K_M).
 
-Responsabilites:
-- Charger des templates de reponse
-- Rendre un texte a partir d'un template + plan de reaction
-- Appliquer des contraintes (longueur, pas de mentions/hashtags)
-- Generer la reponse finale
+## Demo
 
-Sortie attendue:
-- Texte final conforme aux contraintes
+Run the commands below from the project root. This example uses macOS with Homebrew.
 
-### ModuleD - Retrieval
-Fichier: `v2/ModuleD/retrieval.py`
+### 1. Install Ollama
 
-Responsabilites:
-- Charger un catalogue de memes (metadata.jsonl)
-- Scorer chaque template par rapport aux tags
-- Classer et selectionner le meilleur template
+Skip this step if you already have Ollama installed.
 
-Sorties attendues:
-- `MemeTemplate(meme_id, tags, constraints)`
-- `MemeCandidate(template, score)`
-
-## Donnees attendues
-
-- `tags.jsonl`: dictionnaire de tags (ton, actes, intensite, format)
-- `metadata.jsonl`: catalogue de memes avec tags et contraintes
-- Templates de reponse: liste ou fichier texte/JSON
-- Regles de policy: JSON/YAML pour le mapping prompt -> reaction
-
-## Exemple d'utilisation (pipeline)
-
-```python
-from v2.ModuleA.classifier import load_tag_dictionary, predict_tags, filter_tags
-from v2.ModuleB.policy_engine import load_policy_rules, derive_reaction_plan, reaction_plan_to_tags
-from v2.ModuleC.generator import load_templates, generate_response
-from v2.ModuleD.retrieval import load_meme_catalog, rank_templates, select_template
-
-prompt = "Je me suis encore plante en public..."
-
-tag_dict = load_tag_dictionary("tags.jsonl")
-prompt_predictions = predict_tags(prompt, model="classifier", tag_dictionary=tag_dict, threshold=0.4)
-prompt_tags = [p.tag for p in filter_tags(prompt_predictions, top_k=6)]
-
-rules = load_policy_rules("policy_rules.json")
-reaction_plan = derive_reaction_plan(prompt_tags, rules)
-response_tags = reaction_plan_to_tags(reaction_plan)
-
-templates = load_templates("response_templates.json")
-response_text = generate_response(prompt, reaction_plan, templates)
-
-catalog = load_meme_catalog("metadata.jsonl")
-candidates = rank_templates(catalog, prompt_tags, response_tags, top_k=5)
-selected_template = select_template(candidates)
+```bash
+brew install ollama
 ```
 
-## Notes d'implementation
+### 2. Install the Python dependencies and train the classifier
 
-- Le flux est deterministe et explicable (tags + regles).
-- Les modules peuvent etre remplaces progressivement par des modeles ML.
-- Les contraintes de generation sont appliquees en dernier pour garantir la conformite.
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m src.train_classifier
+```
 
-## Etat du projet
+The training script evaluates the classifier on single messages and follow-ups, then saves it to `models/reaction.joblib`. Run it again whenever you change the training data or tokenizer.
 
-La v2 decrit l'architecture et les interfaces; les fonctions sont concues pour etre completes mais l'implementation reste a finaliser.
+### 3. Start Ollama
+
+If Ollama is already running, skip this command. Otherwise, start the server and leave this terminal open.
+
+```bash
+ollama serve
+```
+
+### 4. Download Qwen and start the chat
+
+Open a second terminal at the project root. You only need to download the model once.
+
+```bash
+ollama pull qwen2.5:3b-instruct
+.venv/bin/python -m memotron
+```
+
+Type a message in English at the `you>` prompt. Use `/reset` to clear the conversation or `/quit` to exit.
+
+To send a single message from the command line, run this command.
+
+```bash
+.venv/bin/python -m memotron "My match keeps asking where I live"
+```
+
+![Example meme generated by Memotron](memes/demo.png)
+
+### 5. Choose the output format
+
+By default, Memotron removes emojis from the caption, saves the meme as a PNG in `output/` and prints its path.
+
+To display the meme in the terminal with the caption underneath, install Chafa and set `TERMINAL = True` in `src/render.py`.
+
+```bash
+brew install chafa
+```
